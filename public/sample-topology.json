@@ -1,0 +1,264 @@
+{
+  "version": "1.0",
+  "meta": {
+    "title": "Small Branch Network",
+    "description": "Sample import dataset for Network Insight",
+    "createdAt": "2026-04-21T10:00:00Z",
+    "author": "Network Insight Demo",
+    "source": "sample-json"
+  },
+  "nodes": [
+    {
+      "id": "branch-router",
+      "name": "Branch Router",
+      "shortName": "BR",
+      "kind": "router",
+      "layer": "Perimeter",
+      "zone": "Branch WAN",
+      "description": "WAN router connecting a small branch office to the central network.",
+      "status": "healthy",
+      "criticality": "high",
+      "exposure": "external",
+      "tags": ["wan", "vpn"],
+      "capabilities": ["WAN routing", "VPN tunnel", "Failover"],
+      "dependencies": ["branch-firewall"],
+      "position": {
+        "x": 140,
+        "y": 260
+      },
+      "metrics": [
+        {
+          "label": "Latency",
+          "value": 18,
+          "unit": "ms",
+          "trend": "steady"
+        }
+      ]
+    },
+    {
+      "id": "branch-firewall",
+      "name": "Branch Firewall",
+      "shortName": "BFW",
+      "kind": "firewall",
+      "layer": "Perimeter",
+      "zone": "Security",
+      "description": "Firewall enforcing branch access policy and protecting local segments.",
+      "status": "warning",
+      "criticality": "high",
+      "exposure": "external",
+      "tags": ["acl", "nat"],
+      "capabilities": ["ACL enforcement", "NAT", "Traffic inspection"],
+      "dependencies": ["branch-router", "branch-core"],
+      "position": {
+        "x": 340,
+        "y": 260
+      },
+      "metrics": [
+        {
+          "label": "CPU",
+          "value": 68,
+          "unit": "%",
+          "trend": "up"
+        }
+      ]
+    },
+    {
+      "id": "branch-core",
+      "name": "Branch Core Switch",
+      "shortName": "BC",
+      "kind": "switch",
+      "layer": "Core",
+      "zone": "Network Closet",
+      "description": "Core switch aggregating branch access and service traffic.",
+      "status": "healthy",
+      "criticality": "high",
+      "exposure": "internal",
+      "tags": ["core", "vlan"],
+      "capabilities": ["VLAN aggregation", "Uplink distribution"],
+      "dependencies": ["branch-dns", "branch-dhcp"],
+      "position": {
+        "x": 560,
+        "y": 260
+      },
+      "metrics": [
+        {
+          "label": "Utilization",
+          "value": 43,
+          "unit": "%",
+          "trend": "steady"
+        }
+      ]
+    },
+    {
+      "id": "branch-access",
+      "name": "Access Switch",
+      "shortName": "AS",
+      "kind": "switch",
+      "layer": "Access",
+      "zone": "Office Floor",
+      "description": "Access switch for employee workstations and VoIP devices.",
+      "status": "healthy",
+      "criticality": "medium",
+      "exposure": "internal",
+      "tags": ["poe", "edge-access"],
+      "capabilities": ["Endpoint access", "PoE", "Port security"],
+      "dependencies": ["branch-core", "branch-dhcp", "branch-dns"],
+      "position": {
+        "x": 800,
+        "y": 190
+      },
+      "metrics": [
+        {
+          "label": "Clients",
+          "value": 38,
+          "trend": "up"
+        }
+      ]
+    },
+    {
+      "id": "branch-wifi",
+      "name": "Wireless Controller",
+      "shortName": "WLC",
+      "kind": "wireless",
+      "layer": "Access",
+      "zone": "Branch Wi-Fi",
+      "description": "Controller managing local access points and SSID policy.",
+      "status": "healthy",
+      "criticality": "medium",
+      "exposure": "partner",
+      "tags": ["wifi", "ssid"],
+      "capabilities": ["AP control", "SSID policy", "Roaming"],
+      "dependencies": ["branch-core", "branch-dhcp", "branch-dns"],
+      "position": {
+        "x": 800,
+        "y": 340
+      },
+      "metrics": [
+        {
+          "label": "Clients",
+          "value": 57,
+          "trend": "up"
+        }
+      ]
+    },
+    {
+      "id": "branch-dns",
+      "name": "DNS Service",
+      "shortName": "DNS",
+      "kind": "server",
+      "layer": "Services",
+      "zone": "Network Closet",
+      "description": "Local DNS cache and forwarding service for branch clients.",
+      "status": "healthy",
+      "criticality": "medium",
+      "exposure": "internal",
+      "tags": ["dns"],
+      "capabilities": ["Recursive lookups", "Forwarding"],
+      "dependencies": ["branch-core"],
+      "position": {
+        "x": 1040,
+        "y": 190
+      },
+      "metrics": [
+        {
+          "label": "Queries",
+          "value": 6.8,
+          "unit": "k/min",
+          "trend": "steady"
+        }
+      ]
+    },
+    {
+      "id": "branch-dhcp",
+      "name": "DHCP Service",
+      "shortName": "DHC",
+      "kind": "server",
+      "layer": "Services",
+      "zone": "Network Closet",
+      "description": "Address lease service for wired and wireless branch clients.",
+      "status": "healthy",
+      "criticality": "medium",
+      "exposure": "internal",
+      "tags": ["dhcp"],
+      "capabilities": ["Lease assignment", "Scope management"],
+      "dependencies": ["branch-core"],
+      "position": {
+        "x": 1040,
+        "y": 340
+      },
+      "metrics": [
+        {
+          "label": "Free pool",
+          "value": 42,
+          "unit": "%",
+          "trend": "down"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rel-router-fw",
+      "source": "branch-router",
+      "target": "branch-firewall",
+      "kind": "routes",
+      "label": "wan ingress",
+      "strength": 0.92,
+      "latencyMs": 18
+    },
+    {
+      "id": "rel-fw-core",
+      "source": "branch-firewall",
+      "target": "branch-core",
+      "kind": "protects",
+      "label": "filtered transit",
+      "strength": 0.88,
+      "latencyMs": 4
+    },
+    {
+      "id": "rel-core-access",
+      "source": "branch-core",
+      "target": "branch-access",
+      "kind": "uplink",
+      "label": "wired access",
+      "strength": 0.84,
+      "latencyMs": 2
+    },
+    {
+      "id": "rel-core-wifi",
+      "source": "branch-core",
+      "target": "branch-wifi",
+      "kind": "manages",
+      "label": "wireless access",
+      "strength": 0.74,
+      "latencyMs": 3
+    },
+    {
+      "id": "rel-core-dns",
+      "source": "branch-core",
+      "target": "branch-dns",
+      "kind": "serves",
+      "label": "dns",
+      "strength": 0.82,
+      "latencyMs": 2
+    },
+    {
+      "id": "rel-core-dhcp",
+      "source": "branch-core",
+      "target": "branch-dhcp",
+      "kind": "serves",
+      "label": "dhcp",
+      "strength": 0.8,
+      "latencyMs": 2
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scenario-fw-acl",
+      "action": "acl-change",
+      "label": "Branch firewall ACL change",
+      "targetNodeId": "branch-firewall",
+      "description": "Tests whether a policy change would block branch client services."
+    }
+  ]
+}
